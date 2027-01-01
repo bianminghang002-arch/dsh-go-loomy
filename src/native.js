@@ -50,6 +50,8 @@ export function registerNative(ctx, { adapters, mountAccount }) {
   let lastRefreshAt = 0
   /** 每个账号服务端权威的「今日已消耗」：从 fetchCredits 读回，刷新后缓存。 */
   const serverConsumed = new Map()
+  /** 面板 data 闭包注册的即时推送；动作（刷新/领取/登录）完成后立即调用。 */
+  let pushPanelNow = () => {}
 
   /**
    * 「今日消耗」的取数：优先用刷新时读回的服务端权威值；
@@ -232,6 +234,7 @@ export function registerNative(ctx, { adapters, mountAccount }) {
         last = asJson
         emit(next)
       }
+      pushPanelNow = push
       push()
       void refreshAll('原生面板').then(push, () => {})
       const timer = setInterval(push, 5000)
@@ -240,6 +243,7 @@ export function registerNative(ctx, { adapters, mountAccount }) {
         stopped = true
         clearInterval(timer)
         clearInterval(netTimer)
+        pushPanelNow = () => {}
       }
     },
     actions: {
@@ -247,6 +251,7 @@ export function registerNative(ctx, { adapters, mountAccount }) {
         const zh = isZh(event)
         await refreshAll('手动刷新')
         pushStrip()
+        pushPanelNow()
         return { refresh: true, toast: clip(zh ? 'Loomy 积分已刷新' : 'Refreshed', 40) }
       },
       claim: async (scope, event) => {
@@ -256,6 +261,7 @@ export function registerNative(ctx, { adapters, mountAccount }) {
         try {
           const result = await ensureDailyGrant(account.id, account.session, { force: true, reason: '手动' })
           pushStrip()
+          pushPanelNow()
           if (result.error !== undefined) return { refresh: true, toast: clip(zh ? `领取失败：${errorText(result.error)}` : 'Claim failed', 40) }
           return {
             refresh: true,
@@ -275,6 +281,7 @@ export function registerNative(ctx, { adapters, mountAccount }) {
             const sent = await sendSmsCode(phone)
             pending = { phone: sent.phone, msgid: sent.msgid, expiresAt: Date.now() + sent.expire * 1000 }
             pushStrip()
+            pushPanelNow()
             return { refresh: true, toast: clip(zh ? `验证码已发到 ${maskPhone(sent.phone)}，点「填验证码」` : 'Code sent — tap "Enter code"', 40) }
           } catch (error) {
             return { toast: clip(zh ? `发送失败：${errorText(error)}` : 'Send failed', 40) }
@@ -325,6 +332,7 @@ export function registerNative(ctx, { adapters, mountAccount }) {
             mountAccount(account)
             await ensureDailyGrant(account.id, account.session, { reason: '登录后' })
             pushStrip()
+            pushPanelNow()
             return { refresh: true, toast: clip(zh ? `Loomy 登录成功：${maskPhone(account.phone)}` : 'Loomy signed in', 40) }
           } catch (error) {
             return { toast: clip(zh ? `登录失败：${errorText(error)}` : 'Sign-in failed', 40) }
