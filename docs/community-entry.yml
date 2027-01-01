@@ -1,0 +1,11 @@
+# 社区目录投稿条目（awesome-dsh-plugin）
+
+目标路径：`data/plugins/bianminghang002-arch__dsh-go-loomy.yml`
+
+url: https://github.com/bianminghang002-arch/dsh-go-loomy
+name: bianminghang002-arch/dsh-go-loomy
+category: model
+description:
+  en: 'Loomy (iFlytek) model provider with native dsh-go composer actions, credit strip and panel; SMS sign-in, live model catalog and automatic daily credit renewal.'
+  zh: 'Loomy（讯飞）模型提供方，带 dsh-go 原生胶囊、积分状态条与面板：短信登录、实时模型目录与每日赠送积分自动领取。'
+icon: https://raw.githubusercontent.com/bianminghang002-arch/dsh-go-loomy/main/icon.png

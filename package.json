@@ -1,0 +1,107 @@
+{
+  "name": "@loomy/dsh-loomy",
+  "version": "0.4.0",
+  "description": "Loomy（讯飞）模型提供方，带 dsh-go 手机原生胶囊、状态条与积分面板：短信登录、实时模型目录、自动领取每日赠送积分。",
+  "type": "module",
+  "main": "./src/index.js",
+  "exports": {
+    ".": "./src/index.js",
+    "./client": "./client/index.js",
+    "./package.json": "./package.json",
+    "./locale/*.json": "./locale/*.json",
+    "./icon": "./icon.png"
+  },
+  "files": [
+    "src",
+    "client",
+    "docs",
+    "locale/*.json",
+    "cordis.patch.yml",
+    "icon.png",
+    "icon-mask.png",
+    "README.md",
+    "CHANGELOG.md",
+    "LICENSE"
+  ],
+  "keywords": [
+    "dsh",
+    "dsh-plugin",
+    "dsh-go",
+    "dsh-go-plugin",
+    "dsh-bundle",
+    "llm-provider",
+    "loomy",
+    "xfyun",
+    "credits",
+    "checkin"
+  ],
+  "engines": {
+    "dsh": ">=0.2.1-rc.2 <0.5.0-0",
+    "node": ">=20.11"
+  },
+  "dshGo": {
+    "v": 1,
+    "title": {
+      "zh": "Loomy",
+      "en": "Loomy"
+    },
+    "icon": "coin",
+    "contributes": {
+      "composer.actions": [
+        {
+          "id": "loomy-open",
+          "label": {
+            "zh": "Loomy",
+            "en": "Loomy"
+          },
+          "icon": "account"
+        }
+      ],
+      "composer.strip": [
+        {
+          "id": "loomy-state",
+          "icon": "coin",
+          "panel": "loomy-main"
+        }
+      ],
+      "panels": [
+        {
+          "id": "loomy-main",
+          "title": {
+            "zh": "Loomy 积分",
+            "en": "Loomy credits"
+          },
+          "icon": "coin",
+          "placement": [
+            "session.tab",
+            "features"
+          ]
+        }
+      ]
+    }
+  },
+  "dsh": {
+    "bundle": {
+      "patch": "./cordis.patch.yml"
+    },
+    "client": {
+      "platform": "web",
+      "immediately": true,
+      "inject": []
+    }
+  },
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/bianminghang002-arch/dsh-go-loomy.git"
+  },
+  "homepage": "https://github.com/bianminghang002-arch/dsh-go-loomy#readme",
+  "bugs": {
+    "url": "https://github.com/bianminghang002-arch/dsh-go-loomy/issues"
+  },
+  "author": "bianminghang002-arch",
+  "scripts": {
+    "verify": "node docs/verify/live-check.mjs",
+    "verify:offline": "node docs/verify/live-check.mjs --offline"
+  }
+}

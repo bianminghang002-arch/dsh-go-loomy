@@ -1,0 +1,28 @@
+# dsh-loomy bundle patch.
+#
+# One Host line. The plugin registers one llm provider route per account itself:
+#
+#   @loomy/dsh-loomy/<id>
+#
+# Accounts come from the plugin's own table ($DSH_HOME/dsh-loomy/accounts.json), which
+# /loomy login and /loomy import write. The first start adopts an existing Loomy desktop
+# login if it finds one, so a fresh install usually needs no configuration at all.
+#
+# Optional: declare the accounts up front, which only affects the display order and the
+# labels shown in the model picker. The id is what the provider route is built from, so
+# it must match the characters a route and a file name tolerate: lowercase letters,
+# digits and dashes, starting with a letter.
+#
+# accounts:
+#   - id: loomy
+#     label: 我的 Loomy
+#   - id: work
+#     label: 工作号
+#
+# Login:  /loomy import            adopt the Loomy desktop app's existing session
+#         /loomy login <手机号>     sign in with an SMS code
+
+- insert:
+    - id: loomy
+      name: '@loomy/dsh-loomy'
+      config: {}

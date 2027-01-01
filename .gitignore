@@ -1,0 +1,14 @@
+# 运行态数据，绝不提交
+accounts.json
+expired.json
+daily-grant.json
+usage.json
+catalog.json
+client-log.txt
+*.tmp
+*.bak-*
+run.log
+
+# 本机依赖与编辑器
+node_modules/
+.DS_Store
