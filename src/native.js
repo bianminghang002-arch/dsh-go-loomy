@@ -48,12 +48,26 @@ export function registerNative(ctx, { adapters, mountAccount }) {
   let stripLocale = 'zh'
   /** 最近一次联网刷新积分的时间，只用于面板脚注。 */
   let lastRefreshAt = 0
+  /** 每个账号服务端权威的「今日已消耗」：从 fetchCredits 读回，刷新后缓存。 */
+  const serverConsumed = new Map()
+
+  /**
+   * 「今日消耗」的取数：优先用刷新时读回的服务端权威值；
+   * 还没联网刷新过时退回本机账本（此时账单尚未被 anchorLedger 重置）。
+   */
+  function serverConsumedValue(accountId) {
+    if (serverConsumed.has(accountId)) return serverConsumed.get(accountId)
+    return consumedOnDay(accountId)
+  }
 
   async function refreshAll(reason) {
     for (const account of readAccounts()) {
       try {
         const credits = await fetchCredits(account.session)
         anchorLedger(account.id, credits, reason)
+        // 服务端返回的 dailyConsumed 是权威值；本机账本会被 anchorLedger 重置，
+        // 面板的「今日消耗」必须优先读服务端，否则刷新后会一直显示 0。
+        serverConsumed.set(account.id, num(credits.dailyConsumed))
         clearExpired(account.id)
       } catch (error) {
         if (isAuthFailure(error)) markExpired(account.id, errorText(error))
@@ -120,7 +134,7 @@ export function registerNative(ctx, { adapters, mountAccount }) {
       headItems.push([zh ? '状态' : 'Status', primary.expired ? (zh ? '登录已失效' : 'expired') : (zh ? '已登录' : 'signed in')])
       headItems.push([zh ? '每日额度' : 'Daily', primary.has ? `${fmt(primary.remaining)}/${fmt(primary.quota)}` : '—'])
       headItems.push([zh ? '永久积分' : 'Permanent', primary.has ? fmt(primary.permanent) : '—'])
-      headItems.push([zh ? '今日消耗' : 'Spent today', `${fmt(consumedOnDay(primary.id))} ${zh ? '积分' : 'credits'}`])
+      headItems.push([zh ? '今日消耗' : 'Spent today', `${fmt(serverConsumedValue(primary.id))} ${zh ? '积分' : 'credits'}`])
       headItems.push([zh ? '今日赠送' : 'Daily grant', grantedToday(primary.id) ? (zh ? '已领取' : 'granted') : (zh ? '未领取' : 'pending')])
     }
     if (pending !== undefined) {
