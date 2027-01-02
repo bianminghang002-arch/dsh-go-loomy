@@ -1,4 +1,4 @@
-# dsh-go-loomy · Loomy（讯飞）dsh-go 适配版
+# dsh-go-loomy · Loomy（讯飞）dsh-go 适配版 主要是由大佬开发 我进行的二改
 
 把 [Loomy](https://loomy.xunfei.cn) 账号接入 DeepSeek Harness，除网页版设置卡外，新增 **dsh-go 手机原生界面**：输入框上方的 Loomy 胶囊、积分状态条，以及「Loomy 积分」原生面板（手机号 + 短信验证码登录、积分余额、每日额度、永久积分、今日消耗、领取/刷新、添加与退出账号）。
 
